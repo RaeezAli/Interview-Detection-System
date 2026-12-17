@@ -16,6 +16,10 @@ from flask import (Flask, render_template, request, redirect,
 from flask_socketio import SocketIO, emit
 from werkzeug.utils import secure_filename
 
+from utils.helpers import resolve_ffmpeg_path
+
+resolve_ffmpeg_path()
+
 # Detector imports
 from detectors.gaze import detect_gaze, get_eye_contact_summary, draw_gaze_overlay
 from detectors.emotion import detect_emotion, get_emotion_summary, draw_emotion_overlay

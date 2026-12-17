@@ -1,14 +1,14 @@
 flask
 flask-socketio
 opencv-python-headless
-mediapipe==0.10.32
+mediapipe==0.10.21
 deepface
-fer==22.5.1
 openai-whisper
 SpeechRecognition
 numpy==1.26.4
 pandas
 matplotlib
+pillow<10.3.0
 gevent
 gevent-websocket
 python-dotenv

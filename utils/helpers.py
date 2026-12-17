@@ -18,8 +18,49 @@ from pathlib import Path
 import shutil
 import subprocess
 
+def resolve_ffmpeg_path() -> str | None:
+    """Resolve FFmpeg from PATH, FFMPEG_PATH, Downloads, or a Winget installation."""
+    configured_path = os.getenv("FFMPEG_PATH")
+    if configured_path:
+        resolved = configured_path
+    else:
+        system_ffmpeg = shutil.which("ffmpeg")
+        if system_ffmpeg:
+            resolved = system_ffmpeg
+        else:
+            resolved = None
+
+            downloads = Path(os.path.expandvars(r"%USERPROFILE%\Downloads"))
+            if downloads.exists():
+                downloads_ffmpeg = next(downloads.rglob("ffmpeg.exe"), None)
+                if downloads_ffmpeg:
+                    resolved = str(downloads_ffmpeg)
+                else:
+                    resolved = None
+            else:
+                resolved = None
+
+            if resolved is None:
+                local_app_data = os.getenv("LOCALAPPDATA")
+                if local_app_data:
+                    winget_packages = Path(local_app_data) / "Microsoft" / "WinGet" / "Packages"
+                    winget_ffmpeg = next(winget_packages.rglob("ffmpeg.exe"), None) if winget_packages.exists() else None
+                    if winget_ffmpeg:
+                        resolved = str(winget_ffmpeg)
+
+    if resolved and os.path.isfile(resolved):
+        ffmpeg_directory = str(Path(resolved).parent)
+        os.environ["FFMPEG_PATH"] = resolved
+        path_entries = os.environ.get("PATH", "").split(os.pathsep)
+        if ffmpeg_directory not in path_entries:
+            os.environ["PATH"] = ffmpeg_directory + os.pathsep + os.environ.get("PATH", "")
+        return resolved
+
+    return None
+
+
 # FFmpeg check
-if not shutil.which('ffmpeg'):
+if not resolve_ffmpeg_path():
     print("WARNING: ffmpeg not found...")
 
 # ═══════════════════════════════════════════════════════════════
@@ -93,10 +134,7 @@ def extract_audio_from_video(video_path: str) -> str | None:
         
         audio_path = video_path.rsplit(".", 1)[0] + "_audio.wav"
         
-        # Priority: Hardcoded FFmpeg path from user's system, otherwise environment variable or system PATH
-        ffmpeg_path = r"F:\Downloads\ffmpeg-8.0.1-essentials_build\ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe"
-        if not os.path.exists(ffmpeg_path):
-            ffmpeg_path = os.getenv("FFMPEG_PATH", "ffmpeg")
+        ffmpeg_path = resolve_ffmpeg_path() or "ffmpeg"
         
         # Method 1: Standard extraction
         cmd = [
@@ -434,6 +472,14 @@ def prepare_chart_data(report: dict) -> dict:
     """
     scores = report.get("individual_scores", {})
     timeline = report.get("timeline_data", {})
+    if not timeline:
+        timeline = {
+            "labels": report.get("timeline_labels", []),
+            "eye_contact_data": report.get("timeline_eye", []),
+            "emotion_data": report.get("timeline_emotion", []),
+            "posture_data": report.get("timeline_posture", []),
+            "confidence_data": report.get("timeline_confidence", []),
+        }
     emotion_dist = report.get("summaries", {}).get("emotion", {}).get("emotion_distribution", {})
 
     score_values = [

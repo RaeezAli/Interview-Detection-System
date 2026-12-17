@@ -1,9 +1,13 @@
 import re
 import math
+import os
 import time
 import numpy as np
 import whisper
 from collections import Counter
+from utils.helpers import resolve_ffmpeg_path
+
+resolve_ffmpeg_path()
 
 # Load Whisper model (use "tiny" for maximum speed, switch to "base" for slightly better accuracy)
 model = whisper.load_model("tiny")

@@ -43,6 +43,9 @@ cd Interview-Detection-System
 python -m venv venv
 ```
 
+Use Python 3.12 for the project dependencies. Python 3.13 is not compatible
+with the pinned NumPy 1.26.4 package.
+
 ### 3. Activate the Virtual Environment
 
 **Windows:**
