@@ -3,19 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>InterviewAI | Development</title>
+  <meta name="description" content="InterviewAI is an interview practice platform in development, designed to help you reflect on observable speaking and presentation habits.">
+  <meta name="theme-color" content="#f7f8f3">
+  <title>InterviewAI — Practice with perspective</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
 </head>
 <body>
-  <main>
-    <p class="brand">InterviewAI</p>
-    <h1>Practice with perspective.</h1>
-    <p>Review observable interview behaviors and build your speaking skills with private, self-directed feedback.</p>
-    <section aria-labelledby="status-title">
-      <h2 id="status-title">Development status</h2>
-      <p>The application foundation is ready for integration. Recording, video analysis and detector results are not available yet.</p>
-      <a href="{{ url_for('api.health') }}">View API health</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="InterviewAI home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Interview<span class="brand-ai">AI</span></a>
+      <nav aria-label="Main navigation" class="nav-links">
+        <a href="#features">What we analyze</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="button button-small" href="#start">Get started <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal-dot"></span> AI-POWERED INTERVIEW PRACTICE</p>
+        <h1 id="hero-title">Practice with<br>perspective.<br><em>Interview with intent.</em></h1>
+        <p class="hero-description">Understand how you communicate, one practice session at a time. InterviewAI is being built to turn video and speech into actionable, observable feedback.</p>
+        <div class="hero-actions">
+          <a class="button" href="#start">Explore interview modes <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#how-it-works"><span class="play-icon" aria-hidden="true">▷</span> See how it works</a>
+        </div>
+        <p class="hero-note"><span aria-hidden="true">●</span> In development · For self-directed practice, not hiring decisions.</p>
+      </div>
+      <div class="hero-visual" aria-label="Illustrative preview of a future interview practice interface">
+        <div class="visual-top"><div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>Practice workspace</span><span class="preview-tag">Concept preview</span></div>
+        <div class="video-preview">
+          {% if hero_image %}<img src="{{ url_for('static', filename='images/interview-practice.webp') }}" alt="A person practicing an interview from their home office" width="960" height="600" fetchpriority="high">{% else %}<div class="video-fallback" aria-hidden="true"><div class="fallback-person"><span></span><i></i></div></div>{% endif %}
+          <span class="video-label"><i></i> Example session</span>
+          <div class="frame-corner corner-tl" aria-hidden="true"></div><div class="frame-corner corner-tr" aria-hidden="true"></div><div class="frame-corner corner-bl" aria-hidden="true"></div><div class="frame-corner corner-br" aria-hidden="true"></div>
+        </div>
+        <div class="visual-bottom">
+          <div class="metric-card"><span>Gaze direction</span><strong>Camera-facing</strong><div class="metric-track"><i style="--w:72%"></i></div></div>
+          <div class="metric-card"><span>Speaking pace</span><strong>142 <small>wpm</small></strong><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="metric-card"><span>Posture</span><strong>Visible</strong><div class="metric-track"><i style="--w:85%"></i></div></div>
+        </div>
+        <p class="visual-disclaimer">Illustrative metrics only — not a live analysis.</p>
+      </div>
     </section>
+
+    <section class="principles" aria-label="Product principles"><div class="container principles-inner"><span><b aria-hidden="true">◈</b> Multimodal analysis</span><span><b aria-hidden="true">◉</b> Observable feedback</span><span><b aria-hidden="true">◷</b> Practice at your own pace</span><span><b aria-hidden="true">◇</b> No hiring scores</span></div></section>
+
+    <section class="container section" id="features" aria-labelledby="features-title">
+      <div class="section-heading"><div><p class="eyebrow">THE ANALYSIS ENGINE</p><h2 id="features-title">See the signals.<br>Build better habits.</h2></div><p>Six planned visual and speech metrics give you different ways to reflect on your communication — without guessing personality or competence.</p></div>
+      <div class="feature-grid">
+        {% for item in features %}
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">{{ item.icon }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="workflow" id="how-it-works" aria-labelledby="workflow-title"><div class="container section">
+      <div class="section-heading"><div><p class="eyebrow">HOW IT WORKS</p><h2 id="workflow-title">From practice to progress.</h2></div><p>The intended workflow combines lightweight feedback during recording with more detailed analysis afterward.</p></div>
+      <div class="steps"><article class="step"><span class="step-number">01</span><h3>Record or upload</h3><p>Practice using your camera and microphone, or choose an existing interview video.</p></article><article class="step"><span class="step-number">02</span><h3>Analyze your session</h3><p>Review live capture signals, then process visual and speech observations after recording.</p></article><article class="step"><span class="step-number">03</span><h3>Reflect and repeat</h3><p>Explore timelines, transcription and practice suggestions in the planned report.</p></article></div>
+    </div></section>
+
+    <section class="container section" id="start" aria-labelledby="start-title">
+      <div class="section-heading"><div><p class="eyebrow">YOUR NEXT PRACTICE</p><h2 id="start-title">Choose how you practice.</h2></div><p>Both interview modes are planned for the next development phase. No media is collected on this page.</p></div>
+      <div class="mode-grid">
+        <article class="mode-card mode-dark"><span class="mode-icon" aria-hidden="true">◉</span><span class="mode-status">COMING IN PHASE 3</span><h3>Live interview</h3><p>Practice directly in your browser, with lightweight capture feedback and a full analysis after recording.</p><details><summary>What to expect <span aria-hidden="true">+</span></summary><p>A webcam preview, microphone status, timer and recording controls. Analysis will run after you finish.</p></details></article>
+        <article class="mode-card mode-light"><span class="mode-icon" aria-hidden="true">↥</span><span class="mode-status">COMING IN PHASE 3</span><h3>Upload a video</h3><p>Review an interview you have already recorded. The planned system will analyze the video and its audio together.</p><details><summary>What to expect <span aria-hidden="true">+</span></summary><p>File selection and validation, analysis progress and a final report. Uploads are not enabled yet.</p></details></article>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq" aria-labelledby="faq-title"><div class="container section faq-layout"><div><p class="eyebrow">QUESTIONS</p><h2 id="faq-title">Good to know.</h2><p class="muted">A transparent approach to interview practice.</p></div><div class="faq-list">
+      <details><summary>Does InterviewAI measure real confidence?<span aria-hidden="true">+</span></summary><p>No. Camera direction, facial movement, posture and speech patterns are observable signals, not reliable proof of confidence, honesty or ability.</p></details>
+      <details><summary>Can I use it for recruitment decisions?<span aria-hidden="true">+</span></summary><p>InterviewAI is designed for voluntary self-practice and reflection, not ranking candidates or making employment decisions.</p></details>
+      <details><summary>Can I record or upload a video today?<span aria-hidden="true">+</span></summary><p>Not yet. This is the landing page milestone. Recording and upload will be introduced in Phase 3.</p></details>
+      <details><summary>What happens to my recordings?<span aria-hidden="true">+</span></summary><p>This page does not access your camera, microphone or files. Future recording features will require your permission, with retention and deletion controls before public use.</p></details>
+    </div></div></section>
   </main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="#top" aria-label="InterviewAI home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Interview<span class="brand-ai">AI</span></a><p>Interview practice, thoughtfully designed.</p><a class="footer-link" href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>

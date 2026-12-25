@@ -2,9 +2,9 @@
 
 Multimodal interview practice and self-directed behavioral feedback, built as an MLOps semester project. The goal is to report observable signals, not infer competence, personality, honesty or true confidence, or automate hiring decisions.
 
-## Status: Phase 1 — foundation
+## Status: Phase 2 — landing page
 
-Implemented: Flask application factory, environment configuration, separate web and versioned API routes, honest liveness/readiness endpoints, detector observation contract and automated foundation tests. The page is a development status screen, not the final landing page. Recording, inference, reports and deployment are not implemented yet.
+Implemented: Flask application factory, environment configuration, separate web and versioned API routes, honest liveness/readiness endpoints, detector observation contract and automated foundation tests. Phase 2 adds a responsive single-page landing website, a concept preview, planned metrics, interview mode descriptions and accessible FAQ disclosures. Recording, inference, reports and deployment are not implemented yet.
 
 ### Run locally (Python 3.12)
 
