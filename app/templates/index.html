@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InterviewAI | Development</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+</head>
+<body>
+  <main>
+    <p class="brand">InterviewAI</p>
+    <h1>Practice with perspective.</h1>
+    <p>Review observable interview behaviors and build your speaking skills with private, self-directed feedback.</p>
+    <section aria-labelledby="status-title">
+      <h2 id="status-title">Development status</h2>
+      <p>The application foundation is ready for integration. Recording, video analysis and detector results are not available yet.</p>
+      <a href="{{ url_for('api.health') }}">View API health</a>
+    </section>
+  </main>
+</body>
+</html>

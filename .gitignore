@@ -1,35 +1,34 @@
-# Python Environment
-venv/
-env/
-ENV/
-bin/
-lib/
-share/
-include/
+# Python and tooling
 __pycache__/
 *.py[cod]
-*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Secrets and local runtime state
 .env
-
-# MediaPipe / AI models
+.env.*
+!.env.example
+instance/
+uploads/
+*.sqlite3
+# Private data and generated artifacts
+/data/*
+!/data/README.md
+/models/*
+!/models/README.md
+/mlruns/
+/mlartifacts/
 *.task
-
-# Shared Libraries & System files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Project Specific
-uploads/*
-!uploads/.gitkeep
-temp/
-*.log
+*.pt
+*.onnx
+*.mp4
 *.webm
 *.wav
-*.mp4
-
-# Distribution / Build
-dist/
-build/
-*.spec
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,154 +1,40 @@
-# InterviewAI - AI Powered Interview Detection System
+# InterviewAI 2.0
 
-> An AI-powered tool that analyzes interview performance in real time using computer vision and speech recognition. Get deep insights into your eye contact, facial expressions, posture, speech pace, and confidence score.
+Multimodal interview practice and self-directed behavioral feedback, built as an MLOps semester project. The goal is to report observable signals, not infer competence, personality, honesty or true confidence, or automate hiring decisions.
 
----
+## Status: Phase 1 — foundation
 
-## 🎯 Features
+Implemented: Flask application factory, environment configuration, separate web and versioned API routes, honest liveness/readiness endpoints, detector observation contract and automated foundation tests. The page is a development status screen, not the final landing page. Recording, inference, reports and deployment are not implemented yet.
 
-| Category                  | What We Detect                                            |
-| ------------------------- | --------------------------------------------------------- |
-| 👁 **Eye Contact**        | Gaze direction, iris tracking, eye contact percentage     |
-| 😊 **Facial Expressions** | Emotion classification mapped to interview labels         |
-| 🧍 **Posture**            | Slouching, leaning, shoulder alignment, head position     |
-| 🎙 **Speech Pace**        | Words per minute, long pauses, pace classification        |
-| 🔤 **Filler Words**       | Detection of 20+ common interview fillers with timestamps |
-| 📊 **Confidence Score**   | Weighted aggregate score with performance labels          |
+### Run locally (Python 3.12)
 
----
-
-## 🛠 Tech Stack
-
-- **Backend**: Python, Flask, Flask-SocketIO, Eventlet
-- **Computer Vision**: OpenCV, MediaPipe (Face Mesh + Pose)
-- **Emotion Detection**: DeepFace / FER
-- **Speech AI**: OpenAI Whisper
-- **Frontend**: HTML5, CSS3, JavaScript, Chart.js, Socket.IO client
-- **Audio Extraction**: FFmpeg
-
----
-
-## 🚀 Installation
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/RaeezAli/Interview-Detection-System.git
-cd Interview-Detection-System
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python run.py
 ```
 
-### 2. Create a Virtual Environment
+Open http://127.0.0.1:5000/ . The API liveness endpoint is `/api/v1/health`; `/api/v1/readiness` returns 503 until the inference pipeline exists. Run checks with `python -m unittest discover -s tests -v`.
 
-```bash
-python -m venv venv
-```
+Linux/macOS: use `python3.12 -m venv .venv`, `source .venv/bin/activate`, and `cp .env.example .env` instead of the Windows commands above.
 
-Use Python 3.12 for the project dependencies. Python 3.13 is not compatible
-with the pinned NumPy 1.26.4 package.
+## Roadmap
 
-### 3. Activate the Virtual Environment
+1. Foundation: secure configuration, modular package, contracts and tests.
+2. Landing page and interview entry flows.
+3. Webcam/microphone capture with lightweight local feedback (capture availability, framing and visible landmark signals); upload flow and full analysis afterward.
+4. Detector implementations: gaze, observable facial movements, posture, speech pace, fillers and hand movement. Use real timestamps, unavailable states, calibrated thresholds and model provenance.
+5. Report: observable metrics, timestamped timelines, transcript and practice suggestions; avoid unsupported confidence scores.
+6. Reproducible benchmark: consented data, participant-level splits, baseline comparison, versioned configurations, evaluation and latency measurements; integrate DVC and MLflow.
+7. Job queue, persistent report storage, Docker and CI/CD. Validate failure handling, privacy and resource use.
+8. Deploy after CPU/RAM benchmarking; monitor latency, errors and coverage. Retention and deletion controls are required before public use.
 
-**Windows:**
+## Development principles
 
-```bash
-venv\Scripts\activate
-```
-
-**macOS/Linux:**
-
-```bash
-source venv/bin/activate
-```
-
-### 4. Install Python Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 5. Install FFmpeg
-
-FFmpeg is required for audio extraction from video files.
-
-- **Download**: [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
-- After installation, ensure `ffmpeg` is on your system PATH.
-
-### 6. Run the Application
-
-```bash
-python app.py
-```
-
-## 📖 Usage
-
-### 🎥 Live Interview Mode
-
-1. Click **Live Interview** on the home page.
-2. Allow browser access to your webcam.
-3. Click **Start Interview** — the AI begins analyzing you in real time.
-4. When done, click **End Interview**.
-5. The system generates your full report automatically.
-
-### 📁 Upload Video Mode
-
-1. Click **Upload Video** on the home page.
-2. Drag and drop (or browse) your recorded interview video.
-3. Click **Analyze Video**.
-4. Wait on the loading page — progress is shown in real time via Socket.IO.
-5. Your full report opens automatically when analysis is complete.
-
----
-
-## 📁 Project Structure
-
-```
-Interview-Detection-System/
-├── app.py                    # Main Flask application
-├── config.py                 # Configuration class (reads .env)
-├── .env                      # Environment variables
-├── requirements.txt          # Python dependencies
-├── .gitignore                # Git ignored files
-├── README.md                 # Project documentation
-├── face_landmarker.task      # MediaPipe model file
-│
-├── detectors/                # AI Detection Modules
-│   ├── gaze.py               # Eye contact & iris tracking (MediaPipe)
-│   ├── emotion.py            # Facial expression analysis
-│   ├── posture.py            # Body language analysis (MediaPipe Pose)
-│   ├── speech.py             # Transcription & pace (Whisper)
-│   └── confidence_score.py   # Weighted score + report generator
-│
-├── utils/                    # Utility functions
-│   └── helpers.py            # Shared utilities (video, file, chart, color)
-│
-├── templates/                # HTML Templates (Refactored)
-│   ├── index.html            # Landing page
-│   ├── LiveVideo.html        # Live webcam interview
-│   ├── RecordedVideo.html    # Video upload page
-│   ├── loading.html          # Analysis progress page
-│   └── report.html           # Final analytics dashboard
-│
-├── static/                   # Static Assets
-│   ├── css/                  # Extracted Stylesheets
-│   │   ├── style.css         # Main shared styles
-│   │   ├── live.css          # Live interview styles
-│   │   ├── upload.css        # Recorded video styles
-│   │   ├── loading.css       # Loading page styles
-│   │   └── report.css        # Report dashboard styles
-│   ├── js/                   # Extracted Scripts
-│   │   ├── live.js           # Live interview logic
-│   │   ├── upload.js         # Recorded video logic
-│   │   ├── loading.js        # Loading page logic
-│   │   └── report.js         # Report dashboard logic
-│   └── assets/               # Images and icons
-│
-└── uploads/                  # Temporary video/audio files
-```
-
----
-
-## ⚡ Performance Notes
-
-- **GPU Acceleration**: MediaPipe and FER benefit from a CUDA-enabled GPU.
-- **Whisper Model**: The `base` model is used by default. Adjust in code if needed for higher accuracy.
-- **Refactored Assets**: All inline CSS and JS have been moved to the `static/` directory to improve maintainability and page load speeds.
+- The original `main` history remains intact; develop on `interviewai-v2` and review before merging.
+- Keep `.env`, recordings, private annotations and model weights out of Git.
+- Production must use a configured secret, HTTPS and a production server. The local server is for development only.
+- Do not treat missing evidence as a poor score. Version and evaluate every detector before claiming accuracy improvements.
+- Only add ML dependencies when a detector is implemented and benchmarked.
