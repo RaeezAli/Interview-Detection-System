@@ -805,3 +805,7 @@ details[open] summary span {
     transition:none!important;
   }
 }
+
+.mode-cta { margin-top: 22px; }
+.mode-dark .mode-cta { background: var(--lime); color: var(--forest); }
+.mode-dark .mode-cta:hover { background: #e2f3ad; }

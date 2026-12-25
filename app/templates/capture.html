@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Live interview' if mode == 'live' else 'Upload video' }} · InterviewAI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/capture.css') }}">
+  <script src="{{ url_for('static', filename='js/capture.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="container nav-wrap"><a class="brand" href="{{ url_for('web.index') }}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Interview<span class="brand-ai">AI</span></a><a class="text-link" href="{{ url_for('web.index') }}#start">← Choose another mode</a></div></header>
+  <main id="main" class="container capture-main" data-mode="{{ mode }}" data-csrf="{{ csrf_token }}" data-max-bytes="{{ max_bytes }}" data-max-seconds="{{ max_recording_seconds }}" data-submit-url="{{ url_for('api.upload_recording') }}" data-current-url="{{ url_for('api.current') }}">
+    <div class="capture-heading"><p class="eyebrow">INTERVIEW PRACTICE</p><h1>{{ 'Live interview' if mode == 'live' else 'Upload a video' }}</h1><p>{{ 'Check your camera and microphone, record at your own pace, then save your session when ready.' if mode == 'live' else 'Choose an interview video to validate and temporarily save for the upcoming analysis pipeline.' }}</p></div>
+    <div class="capture-grid">
+      <section class="capture-panel" aria-label="{{ 'Recording workspace' if mode == 'live' else 'Upload workspace' }}">
+        {% if mode == 'live' %}
+        <div class="preview-stage"><video id="camera" playsinline autoplay muted></video><div id="camera-placeholder" class="preview-placeholder"><strong>Camera is off</strong><span>Enable your camera and microphone to preview.</span></div><div id="framing-guide" class="framing-guide" hidden aria-hidden="true"></div><div class="preview-overlay"><span id="capture-status">Not connected</span><span id="timer">00:00</span></div></div>
+        <div class="capture-controls"><button class="button" id="enable-camera" type="button">Enable camera &amp; mic</button><button class="button" id="start-recording" type="button" disabled>Start recording</button><button class="button secondary" id="stop-recording" type="button" disabled>Stop recording</button><button class="button secondary" id="disable-camera" type="button" disabled>Turn off camera</button></div>
+        <p class="small-note">Maximum live recording: {{ max_recording_seconds // 60 }} minutes. Your browser may also stop at the file size limit. Camera preview is not analyzed on the server.</p>
+        <div id="recorded-preview" class="recorded-preview" hidden><h2>Review your recording</h2><video id="playback" controls playsinline></video><div class="capture-controls"><a class="button secondary" id="download-recording" download>Download recording</a><button class="button secondary" id="discard-recording" type="button">Discard local recording</button></div></div>
+        {% else %}
+        <label class="file-zone" for="video-file"><span class="mode-icon" aria-hidden="true">↥</span><strong>Choose a video file</strong><span>MP4, MOV, WebM, MKV or AVI</span><span class="button secondary">Browse files</span></label><input id="video-file" class="file-input" type="file" accept=".mp4,.mov,.webm,.mkv,.avi,video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo"><p id="file-details" class="small-note">No file selected.</p><video id="playback" class="upload-preview" controls playsinline hidden></video><p class="small-note">Up to {{ (max_bytes / 1048576)|round(1) }} MB and {{ max_video_seconds // 60 }} minutes. Some formats may not preview in your browser but can still be validated by the server.</p>
+        {% endif %}
+        <div class="save-section"><h2>Save for analysis</h2><p>Full AI analysis is not enabled yet. Saving sends your recording to the server and replaces any previously saved recording in this browser session.</p><label class="consent"><input id="upload-consent" type="checkbox"><span>I have permission from everyone recorded and agree to temporary server storage.</span></label><button class="button" id="save-recording" type="button" disabled>Save and validate video</button><progress id="upload-progress" max="100" hidden aria-label="Upload progress"></progress><p id="message" role="status" aria-live="polite"></p></div>
+      </section>
+      <aside class="capture-sidebar">
+        {% if mode == 'live' %}<section class="capture-panel feedback-panel"><h2>Live capture feedback</h2><p class="small-note">Local device and lighting signals only — not behavioral scoring.</p><dl class="feedback-list"><div><dt>Camera</dt><dd id="camera-feedback">Off</dd></div><div><dt>Microphone</dt><dd id="mic-feedback">Off</dd><meter id="mic-meter" min="0" max="1" value="0" aria-label="Microphone signal level"></meter></div><div><dt>Lighting</dt><dd id="light-feedback">Not available</dd></div><div><dt>Framing</dt><dd>Center your face and shoulders inside the guide.</dd></div></dl></section>{% endif %}
+        <section class="capture-panel"><h2>Saved session</h2><div id="saved-session"><p class="small-note">Checking for a saved recording…</p></div><button id="delete-recording" type="button" class="button secondary" hidden>Delete saved recording</button><p class="small-note retention">Recordings are not publicly accessible. Expire after {{ retention_hours }} hours; expired files are removed on the next upload or scheduled cleanup. Delete your session when finished.</p></section>
+        <section class="capture-panel tip-panel"><h2>Before you begin</h2><ul><li>Use a quiet, well-lit space.</li><li>Keep your camera at a comfortable height.</li><li>Only record people who have consented.</li></ul></section>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="{{ url_for('web.index') }}">Interview<span class="brand-ai">AI</span></a><p>For self-directed interview practice, not hiring decisions.</p></div></footer>
+</body>
+</html>

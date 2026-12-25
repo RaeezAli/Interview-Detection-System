@@ -21,7 +21,9 @@ class AppTests(unittest.TestCase):
         for feature in (b'Eye contact', b'Facial movement', b'Posture', b'Speech pace', b'Filler words', b'Hand gestures'):
             self.assertIn(feature, result.data)
         self.assertIn(b'Concept preview', result.data)
-        self.assertIn(b'COMING IN PHASE 3', result.data)
+        self.assertIn(b'AVAILABLE NOW', result.data)
+        self.assertIn(b'href="/live"', result.data)
+        self.assertIn(b'href="/upload"', result.data)
 
     def test_landing_assets(self):
         for path, mime in (("/static/css/base.css", "text/css"), ("/static/images/interview-practice.webp", "image/webp")):

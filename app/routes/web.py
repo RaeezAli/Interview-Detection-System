@@ -1,7 +1,8 @@
 """Public web pages."""
 from pathlib import Path
+import secrets
 
-from flask import Blueprint, current_app, render_template
+from flask import Blueprint, current_app, make_response, render_template, session
 
 web = Blueprint("web", __name__)
 
@@ -19,3 +20,24 @@ FEATURES = (
 def index():
     image = Path(current_app.static_folder) / "images" / "interview-practice.webp"
     return render_template("index.html", features=FEATURES, hero_image=image.is_file())
+
+
+def capture_page(mode):
+    token = session.setdefault("capture_csrf", secrets.token_urlsafe(32))
+    config = current_app.config
+    response = make_response(render_template("capture.html", mode=mode, csrf_token=token,
+                           max_bytes=max(0, config["MAX_CONTENT_LENGTH"] - 65536),
+                           max_recording_seconds=min(config["MAX_RECORDING_SECONDS"], config["MAX_VIDEO_SECONDS"]),
+                           max_video_seconds=config["MAX_VIDEO_SECONDS"], retention_hours=config["UPLOAD_RETENTION_HOURS"]))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@web.get("/live")
+def live():
+    return capture_page("live")
+
+
+@web.get("/upload")
+def upload():
+    return capture_page("upload")

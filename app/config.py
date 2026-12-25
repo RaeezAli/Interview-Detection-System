@@ -23,10 +23,19 @@ def load_config(overrides: dict | None = None) -> dict:
         raise ValueError("MAX_UPLOAD_SIZE_MB must be a positive integer") from exc
     if max_mb <= 0:
         raise ValueError("MAX_UPLOAD_SIZE_MB must be a positive integer")
+    def positive_setting(name, default):
+        value = int(os.getenv(name, str(default)))
+        if value <= 0:
+            raise ValueError(f"{name} must be positive")
+        return value
+
     config = {
         "APP_ENV": env,
         "SECRET_KEY": os.getenv("SECRET_KEY") or None,
         "MAX_CONTENT_LENGTH": max_mb * 1024 * 1024,
+        "MAX_VIDEO_SECONDS": positive_setting("MAX_VIDEO_SECONDS", 900),
+        "MAX_RECORDING_SECONDS": positive_setting("MAX_RECORDING_SECONDS", 300),
+        "UPLOAD_RETENTION_HOURS": positive_setting("UPLOAD_RETENTION_HOURS", 24),
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": env == "production",
