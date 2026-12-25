@@ -39,6 +39,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.json["status"], "ok")
 
     def test_readiness_is_honest(self):
+        self.app.config["WHISPER_MODEL_DIR"] = "/nonexistent-interviewai-model-test"
         result = self.client.get("/api/v1/readiness")
         self.assertEqual(result.status_code, 503)
         self.assertFalse(result.json["inference_ready"])

@@ -41,3 +41,11 @@ def live():
 @web.get("/upload")
 def upload():
     return capture_page("upload")
+
+
+@web.get("/analysis")
+def analysis_page():
+    token = session.setdefault("capture_csrf", secrets.token_urlsafe(32))
+    response = make_response(render_template("analysis.html", csrf_token=token))
+    response.headers["Cache-Control"] = "no-store"
+    return response

@@ -123,13 +123,13 @@ def save_recording(root: Path, file: FileStorage, source: str, max_seconds: int)
         raise
 
 
-def current_recording(root: Path, recording_id: str | None, retention_hours: int) -> dict | None:
+def current_recording(root: Path, recording_id: str | None, retention_hours: int, *, preserve=False) -> dict | None:
     if not recording_id:
         return None
     try:
         folder = recording_dir(root, recording_id)
         meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
-        if time.time() - meta["created_at"] >= retention_hours * 3600:
+        if not preserve and time.time() - meta["created_at"] >= retention_hours * 3600:
             delete_recording(root, recording_id)
             return None
         return meta
@@ -137,13 +137,13 @@ def current_recording(root: Path, recording_id: str | None, retention_hours: int
         return None
 
 
-def cleanup_expired(root: Path, retention_hours: int) -> int:
+def cleanup_expired(root: Path, retention_hours: int, *, excluded=()) -> int:
     cutoff = time.time() - retention_hours * 3600
     removed = 0
     if root.is_dir():
         for folder in root.iterdir():
             try:
-                if UUID(folder.name).hex != folder.name or not folder.is_dir() or folder.is_symlink():
+                if folder.name in excluded or UUID(folder.name).hex != folder.name or not folder.is_dir() or folder.is_symlink():
                     continue
                 if folder.stat().st_mtime < cutoff:
                     delete_recording(root, folder.name)

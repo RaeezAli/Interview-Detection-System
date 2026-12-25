@@ -53,7 +53,7 @@
     <section class="principles" aria-label="Product principles"><div class="container principles-inner"><span><b aria-hidden="true">◈</b> Multimodal analysis</span><span><b aria-hidden="true">◉</b> Observable feedback</span><span><b aria-hidden="true">◷</b> Practice at your own pace</span><span><b aria-hidden="true">◇</b> No hiring scores</span></div></section>
 
     <section class="container section" id="features" aria-labelledby="features-title">
-      <div class="section-heading"><div><p class="eyebrow">THE ANALYSIS ENGINE</p><h2 id="features-title">See the signals.<br>Build better habits.</h2></div><p>Six planned visual and speech metrics give you different ways to reflect on your communication — without guessing personality or competence.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">THE ANALYSIS ENGINE</p><h2 id="features-title">See the signals.<br>Build better habits.</h2></div><p>Six visual and speech metrics give you different ways to reflect on your communication — without guessing personality or competence.</p></div>
       <div class="feature-grid">
         {% for item in features %}
         <article class="feature-card"><span class="feature-icon" aria-hidden="true">{{ item.icon }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>
@@ -62,22 +62,22 @@
     </section>
 
     <section class="workflow" id="how-it-works" aria-labelledby="workflow-title"><div class="container section">
-      <div class="section-heading"><div><p class="eyebrow">HOW IT WORKS</p><h2 id="workflow-title">From practice to progress.</h2></div><p>The intended workflow combines lightweight feedback during recording with more detailed analysis afterward.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">HOW IT WORKS</p><h2 id="workflow-title">From practice to progress.</h2></div><p>The workflow combines lightweight feedback during recording with more detailed analysis afterward.</p></div>
       <div class="steps"><article class="step"><span class="step-number">01</span><h3>Record or upload</h3><p>Practice using your camera and microphone, or choose an existing interview video.</p></article><article class="step"><span class="step-number">02</span><h3>Analyze your session</h3><p>Review live capture signals, then process visual and speech observations after recording.</p></article><article class="step"><span class="step-number">03</span><h3>Reflect and repeat</h3><p>Explore timelines, transcription and practice suggestions in the planned report.</p></article></div>
     </div></section>
 
     <section class="container section" id="start" aria-labelledby="start-title">
-      <div class="section-heading"><div><p class="eyebrow">YOUR NEXT PRACTICE</p><h2 id="start-title">Choose how you practice.</h2></div><p>Record in your browser or upload an existing video. You can validate and save recordings now; full AI analysis is coming next.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">YOUR NEXT PRACTICE</p><h2 id="start-title">Choose how you practice.</h2></div><p>Record in your browser or upload an existing video. Record, save and analyze your session with observable AI feedback.</p></div>
       <div class="mode-grid">
-        <article class="mode-card mode-dark"><span class="mode-icon" aria-hidden="true">◉</span><span class="mode-status">AVAILABLE NOW</span><h3>Live interview</h3><p>Practice directly in your browser with lightweight camera, microphone and lighting feedback.</p><details><summary>What to expect <span aria-hidden="true">+</span></summary><p>A webcam preview, microphone status, timer and recording controls. Full analysis will be added in Phase 4.</p></details><a class="button mode-cta" href="{{ url_for('web.live') }}">Start live interview ↗</a></article>
-        <article class="mode-card mode-light"><span class="mode-icon" aria-hidden="true">↥</span><span class="mode-status">AVAILABLE NOW</span><h3>Upload a video</h3><p>Validate and temporarily save an interview you have already recorded.</p><details><summary>What to expect <span aria-hidden="true">+</span></summary><p>File selection, size and format validation, and session deletion. Analysis and reports are coming later.</p></details><a class="button mode-cta" href="{{ url_for('web.upload') }}">Upload a video ↗</a></article>
+        <article class="mode-card mode-dark"><span class="mode-icon" aria-hidden="true">◉</span><span class="mode-status">AVAILABLE NOW</span><h3>Live interview</h3><p>Practice directly in your browser with lightweight camera, microphone and lighting feedback.</p><details><summary>What to expect <span aria-hidden="true">+</span></summary><p>A webcam preview, microphone status, timer and recording controls. Full analysis runs afterward on the saved recording.</p></details><a class="button mode-cta" href="{{ url_for('web.live') }}">Start live interview ↗</a></article>
+        <article class="mode-card mode-light"><span class="mode-icon" aria-hidden="true">↥</span><span class="mode-status">AVAILABLE NOW</span><h3>Upload a video</h3><p>Validate and temporarily save an interview you have already recorded.</p><details><summary>What to expect <span aria-hidden="true">+</span></summary><p>File selection, size and format validation, and session deletion. An initial analysis summary is available; the complete dashboard is planned next.</p></details><a class="button mode-cta" href="{{ url_for('web.upload') }}">Upload a video ↗</a></article>
       </div>
     </section>
 
     <section class="faq-section" id="faq" aria-labelledby="faq-title"><div class="container section faq-layout"><div><p class="eyebrow">QUESTIONS</p><h2 id="faq-title">Good to know.</h2><p class="muted">A transparent approach to interview practice.</p></div><div class="faq-list">
       <details><summary>Does InterviewAI measure real confidence?<span aria-hidden="true">+</span></summary><p>No. Camera direction, facial movement, posture and speech patterns are observable signals, not reliable proof of confidence, honesty or ability.</p></details>
       <details><summary>Can I use it for recruitment decisions?<span aria-hidden="true">+</span></summary><p>InterviewAI is designed for voluntary self-practice and reflection, not ranking candidates or making employment decisions.</p></details>
-      <details><summary>Can I record or upload a video today?<span aria-hidden="true">+</span></summary><p>Yes. Recording and video upload are available. Full AI analysis and reporting are not yet enabled.</p></details>
+      <details><summary>Can I record or upload a video today?<span aria-hidden="true">+</span></summary><p>Yes. Recording and video upload are available. Post-recording analysis is available with the optional ML dependencies installed. The full dashboard is planned next.</p></details>
       <details><summary>What happens to my recordings?<span aria-hidden="true">+</span></summary><p>The landing page does not access your devices. Capture requires permission, and saving requires separate consent. Recordings are temporary and can be deleted from the practice workspace.</p></details>
     </div></div></section>
   </main>

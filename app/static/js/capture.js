@@ -49,6 +49,7 @@ function syncControls() {
   save.disabled = busy || recording || opening || !selected || !consent.checked || Boolean(validate(selected));
   remove.disabled = busy;
   remove.hidden = !hasSaved;
+  $('analyze-recording').hidden = !hasSaved;
   consent.disabled = busy;
   if (mode === 'upload') $('video-file').disabled = busy;
   if (mode === 'live') {
@@ -91,7 +92,7 @@ function renderSaved(meta) {
   hasSaved = Boolean(meta);
   const p = document.createElement('p');
   p.className = 'small-note';
-  p.textContent = meta ? 'Validated and saved temporarily. Full AI analysis is not yet available.' : 'No recording saved in this browser session.';
+  p.textContent = meta ? 'Validated and saved temporarily. Open the analysis workspace when ready.' : 'No recording saved in this browser session.';
   host.append(p);
   if (meta) {
     const dl = document.createElement('dl');
