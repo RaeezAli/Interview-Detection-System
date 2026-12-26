@@ -85,6 +85,30 @@ The Docker image installs Python 3.12, FFmpeg, CPU-only PyTorch, and the
 required model weights. No OpenAI API key is needed: Whisper runs on the server.
 The image supports Linux x86-64 and ARM64.
 
+### Azure for Students
+
+Sign up for [Azure for Students](https://azure.microsoft.com/en-us/free/students/)
+with an eligible school email. Keep the student subscription and its spending
+limit; do not switch to Pay-As-You-Go. Azure Container Apps has a monthly free
+allowance on its [Consumption plan](https://azure.microsoft.com/en-us/pricing/details/container-apps/);
+eligible usage beyond that allowance draws from the student credit.
+
+GitHub Actions tests the `deploy/azure` branch and publishes the image to
+`ghcr.io/raeezali/interview-detection-system:azure`. In GitHub's package
+settings, make the image public if deploying it without registry credentials.
+The image contains only source, dependencies, and model weights; Azure stores
+the deployment secret separately.
+
+Create an Azure Container App with **Consumption** compute, **1 vCPU / 2 GiB**,
+**minimum 0** and **maximum 1** replicas. Use the GitHub image, external HTTP
+ingress on container port **8080**, and leave insecure connections disabled.
+Set `FLASK_ENV=production`, `SESSION_COOKIE_SECURE=true`, and set `SECRET_KEY`
+from an Azure Container Apps secret. Disable Log Analytics if you don't need it.
+
+The generated HTTPS URL works independently of your computer. When idle the
+app can scale to zero, so the first visit may be slow. Verify `/healthz` and a
+short video-to-report run before sharing the URL.
+
 ### Oracle Cloud Always Free
 
 Use an Ubuntu ARM64 VM with the **Always Free-eligible** `VM.Standard.A1.Flex`
