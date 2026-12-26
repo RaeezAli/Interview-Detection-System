@@ -1,6 +1,8 @@
 flask
 flask-socketio
-mediapipe==0.10.21
+# 0.10.18 has a Linux ARM64 wheel and still provides the legacy Pose API.
+mediapipe==0.10.18; sys_platform == "linux" and platform_machine == "aarch64"
+mediapipe==0.10.21; sys_platform != "linux" or platform_machine != "aarch64"
 opencv-contrib-python==4.11.0.86
 opencv-contrib-python-headless==4.11.0.86
 deepface==0.0.106

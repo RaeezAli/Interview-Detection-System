@@ -1,0 +1,45 @@
+name: Oracle ARM64 container
+
+on:
+  push:
+    branches: [deploy/oracle]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the ARM64 image and validate ML models
+        run: docker build --tag interviewai:arm64 .
+      - name: Check the running service and analyze a sample video
+        run: |
+          docker run --detach --name interviewai --publish 127.0.0.1:8080:8080 interviewai:arm64
+          trap 'docker logs interviewai; docker rm --force interviewai' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/healthz
+          docker exec interviewai ffmpeg -loglevel error \
+            -f lavfi -i color=blue:size=320x240:rate=15:duration=3 \
+            -f lavfi -i anullsrc=sample_rate=16000:channel_layout=mono \
+            -shortest -c:v libx264 -threads 1 -c:a aac /tmp/interview-sample.mp4
+          docker cp interviewai:/tmp/interview-sample.mp4 /tmp/interview-sample.mp4
+          curl --fail --silent --show-error --cookie-jar /tmp/interview-cookies \
+            -H 'Accept: application/json' \
+            -F video=@/tmp/interview-sample.mp4 http://127.0.0.1:8080/upload
+          for attempt in {1..60}; do
+            status=$(curl --fail --silent --show-error --cookie /tmp/interview-cookies http://127.0.0.1:8080/get_report_data)
+            if jq -e '.ready == true' <<< "$status"; then
+              curl --fail --silent --show-error --cookie /tmp/interview-cookies \
+                http://127.0.0.1:8080/report --output /tmp/interview-report.html
+              grep -qi 'confidence' /tmp/interview-report.html
+              exit 0
+            fi
+            if jq -e '.error != null' <<< "$status"; then
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for the report" >&2
+          exit 1

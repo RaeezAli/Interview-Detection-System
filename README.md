@@ -83,7 +83,21 @@ python app.py
 
 The Docker image installs Python 3.12, FFmpeg, CPU-only PyTorch, and the
 required model weights. No OpenAI API key is needed: Whisper runs on the server.
-The image is intended for Linux x86-64.
+The image supports Linux x86-64 and ARM64.
+
+### Oracle Cloud Always Free
+
+Use an Ubuntu ARM64 VM with the **Always Free-eligible** `VM.Standard.A1.Flex`
+shape in your Oracle Cloud home region. Check that the VM, boot volume, and
+network settings are within the [Always Free limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm).
+Availability depends on regional capacity, and Oracle can reclaim idle VMs.
+
+On the VM, install Docker Engine, clone the deployment branch, and build and
+run the app as shown below. For a VM deployment, add
+`--restart unless-stopped` to `docker run` and omit `--rm` so the app comes
+back when the server restarts. Keep port 8080 on loopback; put the public
+hostname or public IP behind an HTTPS reverse proxy before sharing the link.
+Browser camera and microphone access require a secure context.
 
 ### Render
 
