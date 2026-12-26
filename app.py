@@ -13,7 +13,7 @@ import threading
 import numpy as np
 from flask import (Flask, render_template, request, redirect,
                    url_for, jsonify, session)
-from flask_socketio import SocketIO, emit
+from flask_socketio import SocketIO, emit, join_room
 from werkzeug.utils import secure_filename
 
 from utils.helpers import resolve_ffmpeg_path
@@ -23,7 +23,7 @@ resolve_ffmpeg_path()
 # Detector imports
 from detectors.gaze import detect_gaze, get_eye_contact_summary, draw_gaze_overlay
 from detectors.emotion import detect_emotion, get_emotion_summary, draw_emotion_overlay
-from detectors.posture import detect_posture, get_posture_summary, draw_posture_overlay
+from detectors.posture import detect_posture, get_posture_summary, draw_posture_overlay, reset_posture_tracking
 from detectors.speech import analyze_full_speech
 from detectors.confidence_score import generate_full_report
 
@@ -46,7 +46,8 @@ from config import Config
 # APP CONFIGURATION
 # ──────────────────────────────────────────────
 app = Flask(__name__)
-app.secret_key = "interviewai_fixed_secret_key_2025"
+app.secret_key = Config.SECRET_KEY
+app.config["SESSION_COOKIE_SECURE"] = Config.SESSION_COOKIE_SECURE
 app.config["UPLOAD_FOLDER"] = Config.UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = Config.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 ALLOWED_EXTENSIONS = {"mp4", "avi", "mov", "mkv", "webm"}
@@ -54,7 +55,6 @@ ALLOWED_EXTENSIONS = {"mp4", "avi", "mov", "mkv", "webm"}
 socketio = SocketIO(
     app,
     async_mode="threading",
-    cors_allowed_origins="*",
     logger=False,
     engineio_logger=False
 )
@@ -66,7 +66,8 @@ ensure_folder_exists(app.config["UPLOAD_FOLDER"])
 # GLOBAL STATE
 # ──────────────────────────────────────────────
 analysis_store: dict = {}
-live_sessions_data: dict = {}  # Keyed by session_id: {gaze: [], emotion: [], posture: [], running: bool}
+analysis_errors: dict = {}
+analysis_lock = threading.Lock()
 
 
 # ──────────────────────────────────────────────
@@ -74,6 +75,11 @@ live_sessions_data: dict = {}  # Keyed by session_id: {gaze: [], emotion: [], po
 # ──────────────────────────────────────────────
 def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def report_analysis_error(session_id: str, message: str):
+    analysis_errors[session_id] = message
+    socketio.emit("analysis_error", {"error": message}, to=session_id)
 
 
 # ──────────────────────────────────────────────
@@ -84,15 +90,17 @@ def process_video_file(video_path: str, session_id: str):
     Background thread: processes all frames through detectors,
     handles speech transcription, generates full report and stores it.
     """
+    cap = None
     try:
         # Auto-cleanup old uploads before starting new analysis
         cleanup_old_files(app.config["UPLOAD_FOLDER"], max_age_hours=Config.CLEANUP_AFTER_HOURS)
 
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
-            socketio.emit("analysis_error", {"error": "Could not open video file."})
+            report_analysis_error(session_id, "Could not open video file.")
             return
 
+        reset_posture_tracking()
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         fps = cap.get(cv2.CAP_PROP_FPS) or 25
 
@@ -124,7 +132,7 @@ def process_video_file(video_path: str, session_id: str):
                     "progress": progress,
                     "current_step": f"Analyzing frame {frame_count} of {total_frames}...",
                     "session_id": session_id
-                })
+                }, to=session_id)
             
             # Small sleep to yield to other threads
             time.sleep(0.001)
@@ -132,13 +140,13 @@ def process_video_file(video_path: str, session_id: str):
         cap.release()
 
         # Summaries
-        socketio.emit("analysis_progress", {"progress": 100, "current_step": "Generating summaries...", "session_id": session_id})
+        socketio.emit("analysis_progress", {"progress": 100, "current_step": "Generating summaries...", "session_id": session_id}, to=session_id)
         gaze_summary    = get_eye_contact_summary(gaze_results)
         emotion_summary = get_emotion_summary(emotion_results)
         posture_summary = get_posture_summary(posture_results)
 
         # Speech — extract audio first for better Whisper accuracy
-        socketio.emit("analysis_progress", {"progress": 100, "current_step": "Analyzing speech and audio...", "session_id": session_id})
+        socketio.emit("analysis_progress", {"progress": 100, "current_step": "Analyzing speech and audio...", "session_id": session_id}, to=session_id)
         
         # After saving uploaded file (tracking progress)
         print(f"Processing video: {video_path}")
@@ -158,15 +166,10 @@ def process_video_file(video_path: str, session_id: str):
         print("Starting speech analysis...")
         speech_analysis = analyze_full_speech(speech_input)
         
-        # After transcription tracking
-        transcription = speech_analysis.get("transcription", "")
-        print(f"Transcription text length: {len(transcription)}")
-        print(f"Transcription preview: {transcription[:100]}")
-        
         print(f"Speech analysis complete: Score: {speech_analysis.get('overall_speech_score')}")
 
         # Confidence score + full report
-        socketio.emit("analysis_progress", {"progress": 100, "current_step": "Calculating confidence score...", "session_id": session_id})
+        socketio.emit("analysis_progress", {"progress": 100, "current_step": "Calculating confidence score...", "session_id": session_id}, to=session_id)
         interview_duration = total_frames / fps
 
         report = generate_full_report(
@@ -182,7 +185,8 @@ def process_video_file(video_path: str, session_id: str):
         # Validate before storing
         is_valid, err = validate_report_data(report)
         if not is_valid:
-            socketio.emit("analysis_error", {"error": f"Report validation failed: {err}"})
+            app.logger.error("Report validation failed: %s", err)
+            report_analysis_error(session_id, "Could not generate a report for this video.")
             return
 
         # PART 2 — Fix how individual_scores are stored
@@ -226,10 +230,17 @@ def process_video_file(video_path: str, session_id: str):
         socketio.emit("analysis_complete", {
             "session_id": session_id,
             "redirect": "/report"
-        })
+        }, to=session_id)
 
-    except Exception as e:
-        socketio.emit("analysis_error", {"error": f"Video processing failed: {str(e)}"})
+    except Exception:
+        app.logger.exception("Video processing failed")
+        report_analysis_error(session_id, "Video processing failed.")
+    finally:
+        try:
+            if cap is not None:
+                cap.release()
+        finally:
+            analysis_lock.release()
 
 
 # ──────────────────────────────────────────────
@@ -245,6 +256,11 @@ def process_video_file(video_path: str, session_id: str):
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/healthz")
+def health():
+    return {"status": "ok"}
 
 @app.route("/live")
 def live():
@@ -272,11 +288,6 @@ def report():
     
     import json
     chart_data_json = json.dumps(chart_data)
-    
-    # Debug print
-    print("=== CHART DATA DEBUG ===")
-    print("chart_data_json:", chart_data_json[:500] + "...")
-    print("========================")
     
     return render_template(
         "report.html",
@@ -319,17 +330,21 @@ def upload_video():
         safe_name      = secure_filename(file.filename)
         video_filename = f"{session_id}_{safe_name}"
         video_path     = os.path.join(app.config["UPLOAD_FOLDER"], video_filename)
-        file.save(video_path)
+        if not analysis_lock.acquire(blocking=False):
+            message = "Another video is being analyzed. Please try again shortly."
+            if is_fetch:
+                return jsonify({"error": message}), 503
+            return message, 503
+
+        try:
+            file.save(video_path)
+            socketio.start_background_task(process_video_file, video_path, session_id)
+        except Exception:
+            analysis_lock.release()
+            raise
 
         session["session_id"] = session_id
         session["session_mode"] = "recorded"  # Live sessions now act as recorded ones
-
-        thread = threading.Thread(
-            target=process_video_file,
-            args=(video_path, session_id),
-            daemon=True
-        )
-        thread.start()
 
         if is_fetch:
             return jsonify({"redirect": "/loading", "session_id": session_id})
@@ -348,6 +363,8 @@ def get_report_data():
         return jsonify({"ready": False})
     if analysis_store.get(session_id):
         return jsonify({"ready": True, "redirect": "/report"})
+    if session_id in analysis_errors:
+        return jsonify({"ready": False, "error": analysis_errors[session_id]})
     return jsonify({"ready": False})
 
 
@@ -373,8 +390,9 @@ def check_session():
 def clear_session():
     """Clears session and removes report from store. Used by 'Start New Interview'."""
     session_id = session.pop("session_id", None)
-    if session_id and session_id in analysis_store:
-        del analysis_store[session_id]
+    if session_id:
+        analysis_store.pop(session_id, None)
+        analysis_errors.pop(session_id, None)
     return redirect(url_for("index"))
 
 
@@ -395,6 +413,9 @@ def server_error(e):
 # ──────────────────────────────────────────────
 @socketio.on("connect")
 def on_connect():
+    session_id = session.get("session_id")
+    if session_id:
+        join_room(session_id)
     print("[SocketIO] Client connected")
     emit("connected", {"message": "Connected to InterviewAI server"})
 

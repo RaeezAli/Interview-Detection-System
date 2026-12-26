@@ -50,16 +50,12 @@
         setTimeout(() => showSuccess(data.redirect || "/report"), 500);
     });
 
-    socket.on("analysis_error", (data) => {
-        console.error("Analysis error:", data);
-        const errorDiv = document.getElementById("error-message");
-        if (errorDiv) {
-            errorDiv.style.display = "block";
-            errorDiv.textContent = "Analysis failed: " + (data.message || data.error || "Unknown error");
-        }
-        const backBtn = document.getElementById("go-back-btn");
-        if (backBtn) backBtn.style.display = "block";
-    });
+    socket.on("analysis_error", (data) => showError(data.error));
+
+    function showError(message) {
+        document.getElementById("error-message").textContent = message;
+        errorBox.style.display = "block";
+    }
 
     /* ── Step helpers ──────────────────────────────────────── */
     function activateCSSStep(index) {
@@ -93,7 +89,11 @@
     function pollForReport() {
         fetch("/get_report_data")
             .then(r => r.json())
-            .then(d => { if (d.ready) showSuccess(d.redirect); else if (!socketConnected) setTimeout(pollForReport, 3000); })
+            .then(data => {
+                if (data.ready) showSuccess(data.redirect);
+                else if (data.error) showError(data.error);
+                else if (!socketConnected) setTimeout(pollForReport, 3000);
+            })
             .catch(() => setTimeout(pollForReport, 5000));
     }
 
@@ -104,6 +104,6 @@
             .then(d => { if (!d.active) window.location.href = "/"; });
 
         setTimeout(() => { if (!socketConnected) activateCSSStep(0); }, 1000);
-        setTimeout(() => { if (!socketConnected) pollForReport(); }, 5000);
+        setTimeout(pollForReport, 5000);
     });
 })();

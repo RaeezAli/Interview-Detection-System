@@ -1,7 +1,12 @@
-from deepface import DeepFace
+import os
+
 import cv2
 import numpy as np
 from collections import Counter
+
+# The emotion model supports ONNX; Whisper's PyTorch install must not pick its backend.
+os.environ.setdefault("DEEPFACE_BACKEND_ENGINE", "onnx")
+from deepface import DeepFace
 
 # DeepFace does not need initialization, it is called directly
 # Do NOT try to create a DeepFace() instance - it is used as a static class

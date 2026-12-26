@@ -53,7 +53,6 @@ def transcribe_audio(audio_path):
         text = result.get("text", "").strip()
         segments = result.get("segments", [])
         
-        print(f"Transcription result: '{text[:100]}'")
         print(f"Number of segments: {len(segments)}")
         
         if not text:
@@ -258,7 +257,6 @@ def analyze_full_speech(audio_path):
     if "error" in transcription:
         return {"error": transcription["error"]}
 
-    print(f"Transcription: '{transcription['text'][:100]}...'")
     print(f"Segments count: {len(transcription['segments'])}")
     print(f"Duration: {transcription['duration']}")
 

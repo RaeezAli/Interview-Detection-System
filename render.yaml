@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: interviewai
+    runtime: docker
+    plan: standard
+    numInstances: 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"

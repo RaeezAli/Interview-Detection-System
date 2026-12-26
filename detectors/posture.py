@@ -13,6 +13,11 @@ pose = pose_module.Pose(
     min_tracking_confidence=0.5
 )
 
+def reset_posture_tracking():
+    """Discard tracking landmarks before analyzing a new video."""
+    pose.reset()
+
+
 def calculate_angle(a, b, c):
     """
     Calculates the angle at point b between lines ba and bc.

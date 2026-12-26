@@ -13,6 +13,7 @@ __pycache__/
 
 # MediaPipe / AI models
 *.task
+.deepface/
 
 # Shared Libraries & System files
 .DS_Store

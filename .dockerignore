@@ -1,0 +1,10 @@
+.git
+.env*
+.vscode
+venv
+.venv
+app
+models
+uploads
+**/__pycache__
+*.task

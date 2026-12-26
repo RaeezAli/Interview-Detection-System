@@ -19,9 +19,9 @@
 
 ## 🛠 Tech Stack
 
-- **Backend**: Python, Flask, Flask-SocketIO, Eventlet
+- **Backend**: Python, Flask, Flask-SocketIO, threaded Gunicorn in production
 - **Computer Vision**: OpenCV, MediaPipe (Face Mesh + Pose)
-- **Emotion Detection**: DeepFace / FER
+- **Emotion Detection**: DeepFace with ONNX Runtime
 - **Speech AI**: OpenAI Whisper
 - **Frontend**: HTML5, CSS3, JavaScript, Chart.js, Socket.IO client
 - **Audio Extraction**: FFmpeg
@@ -78,6 +78,40 @@ FFmpeg is required for audio extraction from video files.
 ```bash
 python app.py
 ```
+
+## Deploy
+
+The Docker image installs Python 3.12, FFmpeg, CPU-only PyTorch, and the
+required model weights. No OpenAI API key is needed: Whisper runs on the server.
+The image is intended for Linux x86-64.
+
+### Render
+
+1. Push the deployment changes to your GitHub repository. In the [Render
+   dashboard](https://dashboard.render.com/), choose **New → Blueprint**, then
+   connect the repo and select the branch with the deployment changes.
+2. Review the service and price before applying the Blueprint. It selects one
+   **Standard** instance, a paid plan sized as a starting point for the ML
+   workload. Render generates the session secret and serves the app over HTTPS.
+3. When the service is live, open its URL and check that `/healthz` returns
+   `{"status":"ok"}`. Upload a short sample video and verify its report; then
+   record a short clip on the live page to check camera and microphone access.
+
+### Docker on your own server
+
+```bash
+docker build -t interviewai .
+docker run --rm -p 127.0.0.1:8080:8080 interviewai
+```
+
+This binds to localhost. For remote access, put it behind an HTTPS reverse
+proxy that forwards WebSocket upgrades, set a new random `SECRET_KEY` on the
+server, and set `SESSION_COOKIE_SECURE=true` on the container.
+
+Keep one Gunicorn worker and one replica: jobs and reports are held in memory.
+The service analyzes one video at a time. A restart loses in-flight work and
+reports. The app has no user sign-in, so use it as a demo with non-sensitive
+clips, or put it behind access control before accepting real interview videos.
 
 ## 📖 Usage
 
@@ -150,5 +184,5 @@ Interview-Detection-System/
 ## ⚡ Performance Notes
 
 - **GPU Acceleration**: MediaPipe and FER benefit from a CUDA-enabled GPU.
-- **Whisper Model**: The `base` model is used by default. Adjust in code if needed for higher accuracy.
+- **Whisper Model**: The `tiny` model is used by default. Adjust in code if needed for higher accuracy.
 - **Refactored Assets**: All inline CSS and JS have been moved to the `static/` directory to improve maintainability and page load speeds.
